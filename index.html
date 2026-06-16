@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arryaman — Product Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E2624;
+    --bg-elev: #15332F;
+    --bg-elev-2: #1B3D38;
+    --text: #F4EFE3;
+    --text-dim: #9FB3AC;
+    --accent-gold: #E0A23A;
+    --accent-coral: #E8806A;
+    --accent-sage: #9BC2A0;
+    --line: rgba(244,239,227,0.10);
+    --line-strong: rgba(244,239,227,0.18);
+    --container: 1080px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* background texture: faint grid */
+  body{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: -1px -1px;
+  }
+
+  .wrap{
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  a{ color: inherit; text-decoration: none; }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight: 700; letter-spacing: -0.01em; }
+
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position: sticky; top:0; z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(14,38,36,0.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 32px;
+    max-width: var(--container); margin:0 auto;
+  }
+  .nav-logo{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.25rem;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo em{ font-style: italic; color: var(--accent-gold); }
+  .nav-links{ display:flex; gap: 28px; align-items:center; }
+  .nav-links a{
+    font-family:'Space Mono', monospace; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-dim);
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover{ color: var(--accent-gold); }
+  .nav-status{
+    font-family:'Space Mono', monospace; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent-coral);
+    display:flex; align-items:center; gap:8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .dot{
+    width: 7px; height:7px; border-radius:50%;
+    background: var(--accent-coral);
+    animation: pulse 2s infinite ease-in-out;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; transform: scale(1); }
+    50%{ opacity:0.4; transform: scale(0.75); }
+  }
+  .nav-toggle{ display:none; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 120px 0 100px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-eyebrow{
+    font-family:'Space Mono', monospace; font-size:0.8rem;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--accent-gold); margin-bottom: 24px;
+  }
+  .hero h1{
+    font-size: clamp(3.2rem, 9vw, 6.5rem);
+    line-height: 0.98;
+    margin-bottom: 28px;
+  }
+  .hero h1 .it{ font-style: italic; font-weight: 400; color: var(--accent-sage); }
+  .hero-sub{
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    color: var(--text-dim);
+    max-width: 620px;
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+  .hero-desc{
+    max-width: 560px;
+    color: var(--text-dim);
+    margin-bottom: 44px;
+  }
+  .hero-cta{ display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Space Mono', monospace; font-size:0.85rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 14px 28px; border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    transition: all 0.2s ease;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn-primary{ background: var(--accent-gold); color: var(--bg); border-color: var(--accent-gold); }
+  .btn-primary:hover{ background: transparent; color: var(--accent-gold); }
+  .btn-ghost:hover{ border-color: var(--accent-gold); color: var(--accent-gold); }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding: 90px 0; border-bottom: 1px solid var(--line); }
+  .section-head{ margin-bottom: 56px; }
+  .section-tag{
+    font-family:'Space Mono', monospace; font-size:0.78rem;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--accent-gold); margin-bottom: 14px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .section-tag::after{
+    content:''; flex:1; height:1px; background: var(--line-strong);
+  }
+  .section-head h2{ font-size: clamp(2rem, 4vw, 3rem); }
+
+  .reveal{ opacity:0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: start;
+  }
+  .about-grid p{ color: var(--text-dim); margin-bottom: 18px; }
+  .about-grid p strong{ color: var(--text); font-weight: 600; }
+  .about-stats{ display:flex; flex-direction:column; gap: 24px; }
+  .stat{
+    border: 1px solid var(--line); border-radius: 8px; padding: 22px;
+    background: var(--bg-elev);
+  }
+  .stat-num{ font-family:'Fraunces', serif; font-size: 2.4rem; color: var(--accent-gold); line-height:1; }
+  .stat-label{ font-family:'Space Mono', monospace; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); margin-top:8px; }
+
+  /* ---------- JOURNEY / TIMELINE ---------- */
+  .timeline{ position: relative; }
+  .timeline::before{
+    content:''; position:absolute; left: 86px; top: 10px; bottom: 10px;
+    width: 1px; background: var(--line-strong);
+  }
+  .t-entry{
+    display:grid; grid-template-columns: 86px 1fr; gap: 32px;
+    padding-bottom: 48px; position: relative;
+  }
+  .t-entry:last-child{ padding-bottom: 0; }
+  .t-version{
+    font-family:'Space Mono', monospace; font-size: 0.95rem; color: var(--accent-gold);
+    padding-top: 4px; text-align: right;
+  }
+  .t-dot{
+    position:absolute; left: 82px; top: 8px;
+    width: 9px; height: 9px; border-radius:50%;
+    background: var(--bg); border: 2px solid var(--accent-gold);
+  }
+  .t-content{ padding-left: 28px; }
+  .t-content h3{ font-size: 1.35rem; margin-bottom: 6px; }
+  .t-meta{ color: var(--text-dim); font-size: 0.92rem; margin-bottom: 10px; }
+  .t-desc{ color: var(--text-dim); max-width: 560px; }
+  .badge{
+    font-family:'Space Mono', monospace; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 4px 10px; border-radius: 999px;
+    display:inline-block; margin-bottom: 10px;
+    border: 1px solid currentColor;
+  }
+  .badge-shipped{ color: var(--accent-sage); }
+  .badge-progress{ color: var(--accent-coral); }
+  .badge-progress .dot{ background: var(--accent-coral); }
+  .badge-origin{ color: var(--accent-gold); }
+
+  /* ---------- STACK / SKILLS ---------- */
+  .stack-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+  }
+  .stack-card{
+    background: var(--bg-elev); border: 1px solid var(--line);
+    border-radius: 10px; padding: 28px; transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .stack-card:hover{ border-color: var(--accent-gold); transform: translateY(-3px); }
+  .stack-card h3{ font-size: 1.15rem; margin-bottom: 6px; }
+  .stack-tag{
+    font-family:'Space Mono', monospace; font-size: 0.7rem; color: var(--accent-gold);
+    text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px; display:block;
+  }
+  .pill-row{ display:flex; flex-wrap:wrap; gap: 8px; }
+  .pill{
+    font-family:'Space Mono', monospace; font-size: 0.76rem;
+    color: var(--text-dim); border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 5px 12px;
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .project-feature{
+    background: linear-gradient(135deg, var(--bg-elev-2), var(--bg-elev));
+    border: 1px solid var(--line-strong); border-radius: 14px;
+    padding: 44px; margin-bottom: 24px;
+    display:grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items:center;
+  }
+  .project-feature h3{ font-size: 1.9rem; margin-bottom: 12px; }
+  .project-feature .stack-tag{ margin-bottom: 18px; }
+  .project-feature p{ color: var(--text-dim); margin-bottom: 22px; }
+  .project-feature .pill-row{ margin-bottom: 0; }
+  .project-side{
+    border: 1px solid var(--line); border-radius: 14px; padding: 36px;
+    text-align: center; font-family:'Fraunces', serif;
+  }
+  .project-side .big{ font-size: 3.5rem; color: var(--accent-gold); line-height:1; }
+  .project-side .small{
+    font-family:'Space Mono', monospace; font-size: 0.78rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-top: 10px;
+  }
+
+  .project-grid{
+    display:grid; grid-template-columns: repeat(2,1fr); gap: 24px;
+  }
+  .project-card{
+    background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px;
+    padding: 28px; transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .project-card:hover{ border-color: var(--accent-coral); transform: translateY(-3px); }
+  .project-card h3{ font-size: 1.2rem; margin-bottom: 8px; }
+  .project-card p{ color: var(--text-dim); font-size: 0.95rem; }
+
+  /* ---------- BEYOND ---------- */
+  .beyond-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .beyond-card{
+    border: 1px solid var(--line); border-radius: 10px; padding: 30px;
+    text-align: left; transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .beyond-card:hover{ border-color: var(--accent-sage); transform: translateY(-3px); }
+  .beyond-icon{ font-size: 2rem; margin-bottom: 14px; }
+  .beyond-card h3{ font-size: 1.15rem; margin-bottom: 8px; }
+  .beyond-card p{ color: var(--text-dim); font-size: 0.93rem; }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{ padding: 90px 0 50px; }
+  .contact-inner{ text-align:center; }
+  .contact-inner h2{ font-size: clamp(2.2rem, 6vw, 4rem); margin-bottom: 24px; }
+  .contact-inner .hero-sub{ margin: 0 auto 40px; }
+  .contact-links{
+    display:flex; justify-content:center; gap: 18px; flex-wrap:wrap; margin-bottom: 60px;
+  }
+  .foot-bottom{
+    border-top: 1px solid var(--line); padding-top: 28px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Space Mono', monospace; font-size: 0.78rem; color: var(--text-dim);
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px){
+    .nav-links{ display:none; }
+    .about-grid{ grid-template-columns: 1fr; gap: 40px; }
+    .stack-grid{ grid-template-columns: 1fr; }
+    .project-feature{ grid-template-columns: 1fr; padding: 32px; }
+    .project-grid{ grid-template-columns: 1fr; }
+    .beyond-grid{ grid-template-columns: 1fr; }
+    .timeline::before{ left: 6px; }
+    .t-entry{ grid-template-columns: 14px 1fr; gap: 18px; }
+    .t-version{ display:none; }
+    .t-dot{ left: 2px; }
+    .t-content{ padding-left: 24px; }
+    .hero{ padding: 90px 0 70px; }
+    .wrap{ padding: 0 20px; }
+    .nav-inner{ padding: 16px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .reveal{ opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Arry<em>a</em></div>
+    <nav class="nav-links">
+      <a href="#about">About</a>
+      <a href="#journey">Journey</a>
+      <a href="#stack">Stack</a>
+      <a href="#work">Work</a>
+      <a href="#beyond">Beyond</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-status"><span class="dot"></span> v4.0 · in progress</div>
+  </div>
+</header>
+
+<!-- ---------- HERO ---------- -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">// Product Builder — Berhampur, Odisha</div>
+    <h1>Hi, I'm <span class="it">Arryaman</span></h1>
+    <p class="hero-sub">I build the technical thing, then figure out why anyone should care.</p>
+    <p class="hero-desc">
+      Four years ago I started writing code to solve problems. Today I'm closing out a
+      B.Tech in Computer Science, wrapping up a startup I co-founded, and heading to
+      XIMB for an MBA — because the next products I build deserve the strategy to match
+      the engineering.
+    </p>
+    <div class="hero-cta">
+      <a href="#work" class="btn btn-primary">View my work</a>
+      <a href="#contact" class="btn btn-ghost">Get in touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- ABOUT ---------- -->
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">01 / About</div>
+      <h2>From a house full of books to a house full of half-finished prototypes</h2>
+    </div>
+    <div class="about-grid">
+      <div class="reveal">
+        <p>
+          I grew up in <strong>Berhampur, Odisha</strong>, raised by two retired professors —
+          my mother teaches economics, my father teaches history. Dinner table conversations
+          were less "how was school" and more "what's your argument, and where's your evidence."
+          That habit of building a case stuck with me, even after I traded essays for codebases.
+        </p>
+        <p>
+          I'm currently in the <strong>final month of my B.Tech in Computer Science and
+          Engineering at VIT-AP University</strong>. Over the last four years, I've split my
+          time between writing production code and trying to convince people — teammates,
+          judges, users — that the thing I built was worth their attention.
+        </p>
+        <p>
+          That second half is what pulled me toward product. I've spent the past few years
+          as the <strong>co-founder and product lead of Paddavi</strong>, a startup building
+          technology-driven skill-improvement and hiring platforms. Now I'm taking that
+          experience to <strong>XIMB for my MBA</strong>, to formalize the strategic side of
+          what I've been doing on instinct.
+        </p>
+      </div>
+      <div class="about-stats reveal">
+        <div class="stat">
+          <div class="stat-num">4 yrs</div>
+          <div class="stat-label">B.Tech CSE @ VIT-AP University</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Startup co-founded — Paddavi</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">Final</div>
+          <div class="stat-label">Round, Aarambh Entrepreneurship Competition — Pune</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- JOURNEY / CHANGELOG ---------- -->
+<section id="journey">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">02 / Journey</div>
+      <h2>Build log</h2>
+    </div>
+    <div class="timeline">
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v1.0</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-origin">Origin</span>
+          <h3>Berhampur, Odisha</h3>
+          <div class="t-meta">Where it started</div>
+          <p class="t-desc">
+            Grew up in an academic household — parents are retired professors of history
+            and economics. Early exposure to structured argument and curiosity-driven
+            learning shaped how I approach problems today.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v2.0</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-shipped">Shipped</span>
+          <h3>B.Tech, Computer Science &amp; Engineering</h3>
+          <div class="t-meta">VIT-AP University</div>
+          <p class="t-desc">
+            Four years of coursework and projects spanning software engineering, AI/ML,
+            and systems design — now in its final month.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v2.1</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-shipped">Shipped</span>
+          <h3>Software Engineering Internship</h3>
+          <div class="t-meta">AI Integrations</div>
+          <p class="t-desc">
+            Worked on integrating AI capabilities into production systems — translating
+            model output into features that needed to actually work for end users.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v3.0</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-shipped">Shipped</span>
+          <h3>Co-Founder &amp; Product Lead, Paddavi</h3>
+          <div class="t-meta">Skill-improvement &amp; hiring platforms</div>
+          <p class="t-desc">
+            Led product direction for a startup building technology-driven platforms that
+            connect skill development to hiring outcomes — from concept through to a
+            working product.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v3.1</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-shipped">Shipped</span>
+          <h3>Aarambh Entrepreneurship Competition</h3>
+          <div class="t-meta">National finals — Pune</div>
+          <p class="t-desc">
+            Steered the team to the final round of one of the country's national
+            entrepreneurship competitions, pitching Paddavi's product and business case.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-entry reveal">
+        <div class="t-version mono">v4.0</div>
+        <div class="t-dot"></div>
+        <div class="t-content">
+          <span class="badge badge-progress"><span class="dot" style="display:inline-block;width:6px;height:6px;margin-right:4px;"></span>In Progress</span>
+          <h3>MBA, XIMB</h3>
+          <div class="t-meta">Up next</div>
+          <p class="t-desc">
+            Joining Xavier Institute of Management, Bhubaneswar to build out the strategic
+            and business toolkit that complements everything above — with product
+            management as the destination.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ---------- STACK / SKILLS ---------- -->
+<section id="stack">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">03 / Stack</div>
+      <h2>What I actually work with</h2>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-card reveal">
+        <span class="stack-tag">Programming &amp; Frameworks</span>
+        <h3>Code &amp; Infrastructure</h3>
+        <div class="pill-row">
+          <span class="pill">Python</span>
+          <span class="pill">venv / dependency mgmt</span>
+          <span class="pill">Spring Boot</span>
+          <span class="pill">PyTorch</span>
+          <span class="pill">YOLO</span>
+        </div>
+      </div>
+      <div class="stack-card reveal">
+        <span class="stack-tag">Artificial Intelligence</span>
+        <h3>AI &amp; Machine Learning</h3>
+        <div class="pill-row">
+          <span class="pill">Deep Learning</span>
+          <span class="pill">Generative AI</span>
+          <span class="pill">Gemini API</span>
+          <span class="pill">RAG search engines</span>
+        </div>
+      </div>
+      <div class="stack-card reveal">
+        <span class="stack-tag">Software Engineering</span>
+        <h3>Systems I've Built</h3>
+        <div class="pill-row">
+          <span class="pill">AI-powered ATS</span>
+          <span class="pill">Automated support ticketing</span>
+          <span class="pill">RAG-based search</span>
+        </div>
+      </div>
+      <div class="stack-card reveal">
+        <span class="stack-tag">Business &amp; Strategy</span>
+        <h3>Product &amp; Leadership</h3>
+        <div class="pill-row">
+          <span class="pill">Product management</span>
+          <span class="pill">Entrepreneurship</span>
+          <span class="pill">Team leadership</span>
+          <span class="pill">Talent acquisition</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- PROJECTS / WORK ---------- -->
+<section id="work">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">04 / Work</div>
+      <h2>Things I've shipped</h2>
+    </div>
+
+    <div class="project-feature reveal">
+      <div>
+        <span class="stack-tag">Flagship — Co-Founder &amp; Product Lead</span>
+        <h3>Paddavi</h3>
+        <p>
+          A technology-driven platform connecting skill development with hiring —
+          built to close the gap between what candidates know and what companies need.
+          As product lead, I owned the roadmap, shaped the core user experience, and
+          worked across the technical and business sides to bring it to a national
+          entrepreneurship final.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Product Strategy</span>
+          <span class="pill">Hiring Tech</span>
+          <span class="pill">Skill Development</span>
+          <span class="pill">Full-Stack Build</span>
+        </div>
+      </div>
+      <div class="project-side">
+        <div class="big">Finals</div>
+        <div class="small">Aarambh Entrepreneurship Competition, Pune</div>
+      </div>
+    </div>
+
+    <div class="project-grid">
+      <div class="project-card reveal">
+        <h3>AI-Powered ATS</h3>
+        <p>
+          Built an Applicant Tracking System with AI at its core — designed to help
+          recruiters move from raw applications to ranked, relevant candidates faster,
+          combining structured data with model-driven matching.
+        </p>
+      </div>
+      <div class="project-card reveal">
+        <h3>RAG-Based Search Engine</h3>
+        <p>
+          Developed a retrieval-augmented generation search system, pairing the Gemini
+          API with a custom retrieval layer to deliver grounded, context-aware answers
+          instead of generic model output.
+        </p>
+      </div>
+      <div class="project-card reveal">
+        <h3>Automated Support Ticketing</h3>
+        <p>
+          Built a customer support ticketing platform with automation at its center —
+          reducing manual triage and routing issues to the right place without a human
+          in the loop for every step.
+        </p>
+      </div>
+      <div class="project-card reveal">
+        <h3>Computer Vision Experiments</h3>
+        <p>
+          Hands-on work with PyTorch and YOLO for object detection tasks — part of a
+          broader pattern of picking up AI tooling and applying it to real product
+          problems rather than isolated benchmarks.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- BEYOND ---------- -->
+<section id="beyond">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">05 / Beyond the Build</div>
+      <h2>When I'm not at a keyboard</h2>
+    </div>
+    <div class="beyond-grid">
+      <div class="beyond-card reveal">
+        <div class="beyond-icon">🏏</div>
+        <h3>Cricket</h3>
+        <p>
+          Right-hand opening batsman and wicket-keeper. The discipline of starting an
+          innings under pressure translates surprisingly well to product launches.
+        </p>
+      </div>
+      <div class="beyond-card reveal">
+        <div class="beyond-icon">💃</div>
+        <h3>Dancing</h3>
+        <p>
+          My go-to way to unwind — a complete break from screens, specs, and roadmaps.
+        </p>
+      </div>
+      <div class="beyond-card reveal">
+        <div class="beyond-icon">🎮</div>
+        <h3>Multiplayer Gaming</h3>
+        <p>
+          Online multiplayer games for the strategy, the teamwork, and occasionally —
+          the trash talk.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- CONTACT / FOOTER ---------- -->
+<footer id="contact">
+  <div class="wrap contact-inner">
+    <div class="reveal">
+      <div class="section-tag" style="justify-content:center;">06 / Contact</div>
+      <h2>Let's build something.</h2>
+      <p class="hero-sub">
+        Open to product, strategy, and early-stage opportunities — especially anything
+        at the intersection of AI and people.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:arryamanmishra@zohomail.in" class="btn btn-primary">Email Me</a>
+        <a href="https://linkedin.com/in/arryaman-mishra" class="btn btn-ghost" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/arryaman08" class="btn btn-ghost" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Arryaman. Built with HTML, CSS &amp; a build-log mindset.</span>
+      <span>Bhubaneswar, Odisha · IN</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll-reveal animation
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
